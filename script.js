@@ -1,8 +1,6 @@
-const API_KEY = "YOUR_API_KEY";
-
-// ===============================
+// ==============================
 // DOM Elements
-// ===============================
+// ==============================
 
 const cityInput = document.getElementById("cityInput");
 const searchBtn = document.getElementById("searchBtn");
@@ -18,19 +16,45 @@ const condition = document.getElementById("condition");
 const humidity = document.getElementById("humidity");
 const windSpeed = document.getElementById("windSpeed");
 const feelsLike = document.getElementById("feelsLike");
-const pressure = document.getElementById("pressure");
+const country = document.getElementById("country");
 const weatherIcon = document.getElementById("weatherIcon");
 
-// ===============================
-// Event Listeners
-// ===============================
+// ==============================
+// Weather Code Icons
+// ==============================
+
+const weatherIcons = {
+    0: "☀️",
+    1: "🌤️",
+    2: "⛅",
+    3: "☁️",
+    45: "🌫️",
+    48: "🌫️",
+    51: "🌦️",
+    53: "🌦️",
+    55: "🌧️",
+    61: "🌧️",
+    63: "🌧️",
+    65: "🌧️",
+    71: "❄️",
+    73: "❄️",
+    75: "❄️",
+    80: "🌦️",
+    81: "🌧️",
+    82: "⛈️",
+    95: "⛈️"
+};
+
+// ==============================
+// Search Button
+// ==============================
 
 searchBtn.addEventListener("click", () => {
 
     const city = cityInput.value.trim();
 
     if (city === "") {
-        alert("Please enter a city name.");
+        alert("Please enter a city.");
         return;
     }
 
@@ -38,46 +62,64 @@ searchBtn.addEventListener("click", () => {
 
 });
 
+// Press Enter
+
 cityInput.addEventListener("keypress", (event) => {
 
-    if (event.key === "Enter") {
+    if(event.key==="Enter"){
         searchBtn.click();
     }
 
 });
 
-// ===============================
+// ==============================
 // Fetch Weather
-// ===============================
+// ==============================
 
-async function getWeather(city) {
+async function getWeather(city){
 
     loading.classList.remove("hidden");
     weatherCard.classList.add("hidden");
     error.classList.add("hidden");
 
-    try {
+    try{
 
-        const url =
-            `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${API_KEY}&units=metric`;
+        // Geocoding API
 
-        const response = await fetch(url);
+        const geoResponse = await fetch(
+            `https://geocoding-api.open-meteo.com/v1/search?name=${city}&count=1`
+        );
 
-        if (!response.ok) {
+        const geoData = await geoResponse.json();
+
+        if(!geoData.results){
+
             throw new Error("City not found");
+
         }
 
-        const data = await response.json();
+        const place = geoData.results[0];
 
-        saveCity(data.name);
+        const latitude = place.latitude;
+        const longitude = place.longitude;
+
+        // Weather API
+
+        const weatherResponse = await fetch(
+            `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m`
+        );
+
+        const weatherData = await weatherResponse.json();
+
+        displayWeather(place,weatherData);
+
+        saveCity(place.name);
 
         displayRecentSearches();
 
-        displayWeather(data);
-
     }
 
-    catch (err) {
+    catch(err){
 
         console.log(err);
 
@@ -85,65 +127,111 @@ async function getWeather(city) {
 
     }
 
-    finally {
+    finally{
 
         loading.classList.add("hidden");
 
     }
 
 }
-
-// ===============================
+// ==============================
 // Display Weather
-// ===============================
+// ==============================
 
-function displayWeather(data) {
+function displayWeather(place, weatherData) {
 
-    cityName.textContent = `${data.name}, ${data.sys.country}`;
+    const current = weatherData.current;
 
-    temperature.textContent =
-        `${Math.round(data.main.temp)}°C`;
+    cityName.textContent = place.name;
 
-    condition.textContent =
-        data.weather[0].main;
+    country.textContent = place.country || "N/A";
 
-    humidity.textContent =
-        `${data.main.humidity}%`;
+    temperature.textContent = `${current.temperature_2m}°C`;
 
-    windSpeed.textContent =
-        `${data.wind.speed} m/s`;
+    humidity.textContent = `${current.relative_humidity_2m}%`;
 
-    feelsLike.textContent =
-        `${Math.round(data.main.feels_like)}°C`;
+    windSpeed.textContent = `${current.wind_speed_10m} km/h`;
 
-    pressure.textContent =
-        `${data.main.pressure} hPa`;
+    feelsLike.textContent = `${current.apparent_temperature}°C`;
 
-    const icon = data.weather[0].icon;
+    condition.textContent = getWeatherCondition(current.weather_code);
 
-    weatherIcon.src =
-        `https://openweathermap.org/img/wn/${icon}@2x.png`;
+    dateTime.textContent = new Date().toLocaleString();
 
-    weatherIcon.alt =
-        data.weather[0].description;
+    // Emoji as weather icon
+    weatherIcon.style.display = "none";
 
-    const today = new Date();
+    let icon = document.getElementById("weatherEmoji");
 
-    dateTime.textContent =
-        today.toLocaleString();
+    if (!icon) {
+        icon = document.createElement("h1");
+        icon.id = "weatherEmoji";
+        icon.style.fontSize = "70px";
+        icon.style.margin = "10px 0";
+        weatherIcon.parentElement.appendChild(icon);
+    }
+
+    icon.textContent = weatherIcons[current.weather_code] || "🌍";
 
     weatherCard.classList.remove("hidden");
+}
+
+// ==============================
+// Weather Condition Text
+// ==============================
+
+function getWeatherCondition(code) {
+
+    switch (code) {
+
+        case 0:
+            return "Clear Sky";
+
+        case 1:
+        case 2:
+        case 3:
+            return "Partly Cloudy";
+
+        case 45:
+        case 48:
+            return "Fog";
+
+        case 51:
+        case 53:
+        case 55:
+            return "Drizzle";
+
+        case 61:
+        case 63:
+        case 65:
+            return "Rain";
+
+        case 71:
+        case 73:
+        case 75:
+            return "Snow";
+
+        case 80:
+        case 81:
+        case 82:
+            return "Rain Showers";
+
+        case 95:
+            return "Thunderstorm";
+
+        default:
+            return "Unknown";
+    }
 
 }
 
-// ===============================
-// Save Recent Searches
-// ===============================
+// ==============================
+// Local Storage
+// ==============================
 
 function saveCity(city) {
 
-    let cities =
-        JSON.parse(localStorage.getItem("cities")) || [];
+    let cities = JSON.parse(localStorage.getItem("cities")) || [];
 
     cities = cities.filter(item => item !== city);
 
@@ -153,36 +241,27 @@ function saveCity(city) {
         cities.pop();
     }
 
-    localStorage.setItem(
-        "cities",
-        JSON.stringify(cities)
-    );
+    localStorage.setItem("cities", JSON.stringify(cities));
 
 }
 
-// ===============================
-// Display Recent Searches
-// ===============================
+// ==============================
+// Recent Searches
+// ==============================
 
 function displayRecentSearches() {
 
     const list = document.getElementById("recentList");
 
-    if (!list) return;
-
     list.innerHTML = "";
 
-    const cities =
-        JSON.parse(localStorage.getItem("cities")) || [];
+    const cities = JSON.parse(localStorage.getItem("cities")) || [];
 
     cities.forEach(city => {
 
         const li = document.createElement("li");
 
         li.textContent = city;
-
-        li.style.cursor = "pointer";
-        li.style.margin = "8px 0";
 
         li.addEventListener("click", () => {
 
@@ -198,9 +277,9 @@ function displayRecentSearches() {
 
 }
 
-// ===============================
-// Load Recent Searches
-// ===============================
+// ==============================
+// Load Saved Cities
+// ==============================
 
 window.onload = () => {
 
