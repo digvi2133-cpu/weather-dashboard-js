@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Dashboard</title>
+
+    <!-- Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+
+        <!-- Heading -->
+        <h1>🌤 Weather Dashboard</h1>
+        <p class="subtitle">
+            Search any city to get live weather information.
+        </p>
+
+        <!-- Search Box -->
+        <div class="search-box">
+            <input
+                type="text"
+                id="cityInput"
+                placeholder="Enter city name..."
+                autocomplete="off"
+            >
+            <button id="searchBtn">Search</button>
+        </div>
+
+        <!-- Recent Searches -->
+        <div class="recent-searches">
+            <h3>Recent Searches</h3>
+            <ul id="recentList"></ul>
+        </div>
+
+        <!-- Loading -->
+        <div id="loading" class="hidden">
+            <p>Loading weather data...</p>
+        </div>
+
+        <!-- Error -->
+        <div id="error" class="hidden">
+            <p>❌ City not found. Please try again.</p>
+        </div>
+
+        <!-- Weather Card -->
+        <div class="weather-card hidden" id="weatherCard">
+
+            <!-- City Name -->
+            <h2 id="cityName">City Name</h2>
+
+            <!-- Date & Time -->
+            <p id="dateTime">Date & Time</p>
+
+            <!-- Weather Icon -->
+            <div class="icon">
+                <img
+                    id="weatherIcon"
+                    src=""
+                    alt="Weather Icon"
+                >
+            </div>
+
+            <!-- Temperature -->
+            <h1 id="temperature">25°C</h1>
+
+            <!-- Weather Condition -->
+            <h3 id="condition">Sunny</h3>
+
+            <!-- Weather Details -->
+            <div class="weather-details">
+
+                <div class="detail-box">
+                    <h4>💧 Humidity</h4>
+                    <p id="humidity">60%</p>
+                </div>
+
+                <div class="detail-box">
+                    <h4>💨 Wind Speed</h4>
+                    <p id="windSpeed">10 m/s</p>
+                </div>
+
+                <div class="detail-box">
+                    <h4>🌡 Feels Like</h4>
+                    <p id="feelsLike">26°C</p>
+                </div>
+
+                <div class="detail-box">
+                    <h4>📈 Pressure</h4>
+                    <p id="pressure">1012 hPa</p>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <p>Built with ❤️ using HTML, CSS & JavaScript</p>
+        </footer>
+
+    </div>
+
+    <!-- JavaScript -->
+    <script src="script.js"></script>
+
+</body>
+</html>
